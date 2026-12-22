@@ -1,0 +1,37 @@
+\section{Experiments}
+
+\subsection{Setup}
+We first use phantoms containing small structures at different orientations, then a subset of LoDoPaB-CT \cite{leuschner2021} with simulated sinograms, split by patient. Models are trained on $60^\circ$ and $120^\circ$ arcs at several positions. We test unseen arc positions at the training widths and an unseen $90^\circ$ width separately. When positions are compared at the same width, the number of projections is fixed.
+
+\paragraph{Baselines and ablation.} We compare with FBP and with iterative TV reconstruction. Keeping the U-Net architecture and data splits fixed, we evaluate four configurations by enabling or disabling arc conditioning and data consistency (Table~\ref{tab:ablation}).
+
+\paragraph{Metrics.} PSNR, SSIM, the reprojection error at the measured angles, and edge F1 scores by orientation group on the phantoms. Since two reconstructions can agree equally well with the measurements and still differ at invisible edges \cite{bubba2019}, projection errors are read together with the edge metrics and reference images.
+
+\subsection{Results}
+
+\begin{table}
+\caption{Ablation on unseen arc positions. TODO: fill in after training}
+\label{tab:ablation}
+\begin{center}
+\begin{tabular}{lcccccc}
+\toprule
+Method & Arc code & DC & PSNR & SSIM & Reproj.\ err. & Edge F1 \\
+\midrule
+FBP & -- & -- & & & & \\
+TV & -- & -- & & & & \\
+U-Net & -- & -- & & & & \\
+U-Net + DC & -- & \checkmark & & & & \\
+U-Net + Arc & \checkmark & -- & & & & \\
+U-Net + Arc + DC & \checkmark & \checkmark & & & & \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+% TODO: main result (unseen positions), secondary result (unseen 90-degree width),
+% per-orientation edge F1, qualitative figure with zoomed crops.
+
+\subsection{Discussion}
+% TODO: when does the arc code help or fail; memorization of training arcs; trade-off
+% between PSNR and edge F1; limitations (2D parallel beam, simulated data).
+\endinput

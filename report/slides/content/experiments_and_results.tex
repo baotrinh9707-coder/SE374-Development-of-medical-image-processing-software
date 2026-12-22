@@ -1,0 +1,78 @@
+\subsection{Experimental Setup}
+\begin{frame}{Experimental Setup}
+\centering
+\footnotesize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{2.3cm}|>{\raggedright\arraybackslash}p{8.2cm}|}
+\hline
+\textbf{Item} & \textbf{Setup} \\
+\hline
+Geometry & 2D parallel-beam, $1^\circ$ angular step; arc $\Theta=[\varphi,\varphi+w]$ \\
+\hline
+Data & (1) phantoms with small structures at different orientations; (2) LoDoPaB-CT subset with simulated sinograms, \textbf{split by patient} \\
+\hline
+Training arcs & $w \in \{60^\circ, 120^\circ\}$ at several positions $\varphi$ \\
+\hline
+Test arcs & (a) \textbf{unseen positions} at the training widths; (b) \textbf{unseen width} $w=90^\circ$ -- reported separately \\
+\hline
+Fairness & Same number of projections when comparing positions at the same width \\
+\hline
+Metrics & PSNR, SSIM, reprojection error at measured angles, \textbf{edge F1 by orientation group} (phantoms) \\
+\hline
+Visual & Reconstructions as the arc rotates; zoom on small structures; mark missing / spurious edges \\
+\hline
+\end{tabular}
+\end{frame}
+
+\subsection{Preliminary Results}
+\begin{frame}{Preliminary Results -- FBP Under Different Arcs}
+\textbf{Setup:} orientation phantom ($256\times256$, noise-free), FBP only. Same centre $90^\circ$, increasing width:
+
+\vspace{0.2em}
+\centering
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{ccccc}
+\includegraphics[height=1.95cm]{bars_gt} &
+\includegraphics[height=1.95cm]{bars_fbp_arc60_w60} &
+\includegraphics[height=1.95cm]{bars_fbp_arc45_w90} &
+\includegraphics[height=1.95cm]{bars_fbp_arc30_w120} &
+\includegraphics[height=1.95cm]{bars_fbp_full} \\
+{\scriptsize Reference} & {\scriptsize $w=60^\circ$} & {\scriptsize $w=90^\circ$} & {\scriptsize $w=120^\circ$} & {\scriptsize $w=180^\circ$}
+\end{tabular}
+
+\vspace{0.3em}
+{\scriptsize
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Arc} & $0$--$180^\circ$ & $30$--$150^\circ$ & $45$--$135^\circ$ & $60$--$120^\circ$ & $0$--$90^\circ$ & $90$--$180^\circ$ \\
+\midrule
+PSNR (dB) & 31.6 & 18.9 & 16.4 & 14.5 & 16.1 & 16.1 \\
+\bottomrule
+\end{tabular}\par}
+
+\vspace{0.3em}
+\begin{itemize}
+\item Narrower arcs $\Rightarrow$ more missing edges and streaks (31.6 $\to$ 14.5 dB).
+\item $0$--$90^\circ$ vs.\ $90$--$180^\circ$: \textbf{same PSNR, different missing bars} $\Rightarrow$ global PSNR hides orientation-specific failures, so we add \textbf{edge F1 by orientation}.
+\end{itemize}
+\end{frame}
+
+\subsection{Expected Results \& Discussion}
+\begin{frame}{Expected Results \& Discussion}
+\textbf{Hypotheses to be tested}
+\begin{itemize}
+\item \textbf{H1 (main):} U + Arc beats U on \emph{unseen positions}, especially edge F1 for orientations the arc barely sees.
+\item \textbf{H2:} DC lowers reprojection error for every configuration, but alone does not restore edges in the missing wedge.
+\item \textbf{H3 (secondary):} generalization to the \emph{unseen width} $90^\circ$ is harder than to unseen positions, because $90^\circ$ lies between the training widths.
+\item All learned variants should beat FBP and TV in PSNR/SSIM; TV is the strongest model-based reference.
+\end{itemize}
+
+\vspace{0.3em}
+\textbf{Possible outcomes and how we read them}
+\begin{itemize}
+\item Arc code helps only on seen arcs $\Rightarrow$ the model memorizes arcs instead of learning geometry.
+\item Better PSNR but worse edge F1 $\Rightarrow$ the network smooths invisible edges; inspect zoomed crops.
+\end{itemize}
+\end{frame}
+\endinput

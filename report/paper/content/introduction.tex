@@ -1,0 +1,23 @@
+\section{Introduction}
+
+Computed tomography reconstructs a cross-section of the body from X-ray projections taken at many angles. For 2D parallel-beam geometry, a complete scan covers $180^\circ$. In many clinical and industrial settings, such as C-arm imaging, the gantry or the patient position restricts the acquisition to a continuous arc, for example $90^\circ$. This setting, \emph{limited-angle CT}, differs from \emph{sparse-view CT}, in which a small number of angles are spread over the full range: in limited-angle CT whole edge directions are never measured.
+
+By the Fourier slice theorem, a projection at angle $\theta$ samples the 2D Fourier transform of the image along one line through the origin. An arc of width $w<180^\circ$ therefore leaves a \emph{missing wedge} of frequencies, and an edge can be recovered stably only if some measured ray is tangent to it \cite{frikel2013}. Fig.~\ref{fig:arcs} shows that rotating a $90^\circ$ arc changes which bars of an orientation phantom disappear after FBP, even though the global PSNR stays almost the same.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.22\textwidth]{bars_gt}\hfill
+\includegraphics[width=0.22\textwidth]{bars_fbp_arc0_w90}\hfill
+\includegraphics[width=0.22\textwidth]{bars_fbp_arc45_w90}\hfill
+\includegraphics[width=0.22\textwidth]{bars_fbp_arc90_w90}
+\caption{Orientation phantom and FBP from $90^\circ$ arcs at $0$--$90^\circ$, $45$--$135^\circ$ and $90$--$180^\circ$ (PSNR 16.1, 16.4 and 16.1~dB)}
+\label{fig:arcs}
+\end{figure}
+
+Learned reconstruction methods are usually trained and evaluated on one fixed arc. We ask: \emph{with the architecture and training data held fixed, does giving a U-Net the position and width of the scan arc improve edge preservation across orientations when the model encounters an unseen arc?} Our contributions are:
+\begin{enumerate}
+\item a lightweight pipeline that combines FBP, a small U-Net conditioned on the scan arc, and a projection-based data-consistency step;
+\item an evaluation protocol that tests unseen arc positions and an unseen arc width separately, with an ablation of conditioning and data consistency;
+\item an orientation-aware analysis using edge F1 scores per orientation group alongside PSNR, SSIM and reprojection error.
+\end{enumerate}
+\endinput

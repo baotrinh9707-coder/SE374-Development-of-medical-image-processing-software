@@ -1,0 +1,13 @@
+\section{Related Work}
+
+\subsection{Model-Based Reconstruction}
+Iterative reconstruction with total variation (TV) regularization is the standard model-based approach for incomplete data. Directional variants adapt the regularizer to the scan geometry \cite{dtv2021}. Frikel and Quinto characterized which singularities are visible from a limited arc and how artifacts arise at the arc boundaries \cite{frikel2013}. These priors are hand-crafted and cannot fully restore edges in the missing wedge.
+
+\subsection{Learned Reconstruction}
+FBPConvNet refines an FBP image with a multiscale residual CNN \cite{jin2017}. Learned Primal-Dual \cite{adler2018} and MoDL \cite{aggarwal2019} unroll iterations that alternate between a network and the forward model; MoDL uses conjugate gradient for the data-consistency step. Bubba et al.\ separate visible from invisible coefficients and learn only the invisible part \cite{bubba2019}. Diffusion models with measurement consistency, such as DOLCE \cite{liu2023dolce}, achieve strong results at a much higher computational cost. In most of these works the scan arc is fixed during training and testing.
+
+\subsection{Papers Provided by the Instructor}
+Bui et al.\ model sparse-view CT with $2\times2$ tokens and long-sequence models to capture fine local detail and global structure \cite{bui2026}. CG-GLORE uses conjugate-gradient updates with the projection model together with a network that learns local and global features \cite{cgglore2026}. Both target sparse-view CT; we adopt their two ideas, local-plus-global features and projection-model updates, and test them on limited-angle CT with continuous arcs.
+
+% TODO: one sentence that states the gap and how this work addresses it.
+\endinput

@@ -1,0 +1,45 @@
+\subsection{Summary \& Next Steps}
+\begin{frame}{Conclusion}
+\small
+\begin{itemize}
+\item \textbf{Problem:} limited-angle CT loses whole edge orientations; which ones depend on the \emph{position} of the scan arc.
+\item \textbf{Method:} FBP $\to$ small U-Net conditioned on the arc (FiLM) $\to$ projection-based data consistency.
+\item \textbf{Evaluation:} unseen arc positions and an unseen width, tested separately; 4-way ablation; FBP and TV baselines; edge F1 by orientation alongside PSNR/SSIM.
+\item \textbf{Preliminary:} FBP already shows equal PSNR but different missing edges across arcs $\Rightarrow$ orientation-aware metrics are necessary.
+\end{itemize}
+
+\vspace{0.2em}
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{6.4cm}|>{\centering\arraybackslash}p{1.4cm}|}
+\hline
+\textbf{Milestone} & \textbf{Status} \\
+\hline
+Literature review (instructor papers + LACT) & Done \\
+\hline
+Sinogram generation, FBP \& TV baselines & Next \\
+\hline
+Train 4 U-Net variants, test unseen arcs & Planned \\
+\hline
+Metrics, failure analysis, report \& demo & Planned \\
+\hline
+\end{tabular}
+\end{frame}
+
+\begin{frame}[allowframebreaks]{References}
+\tiny
+\begin{thebibliography}{99}
+\bibitem{bui2026} Bui, Le, Nguyen. Long-sequence modeling for sparse-view computed tomography reconstruction. \emph{Machine Vision and Applications}, 2026.
+\bibitem{cgglore} Le et al. CG-GLORE. arXiv:2608.15246, 2026.
+\bibitem{frikel} Frikel, Quinto. Characterization and reduction of artifacts in limited angle tomography. \emph{Inverse Problems} 29(12):125007, 2013.
+\bibitem{invisible} Bubba et al. Learning the invisible: a hybrid deep learning-shearlet framework for limited angle CT. \emph{Inverse Problems} 35(6):064002, 2019.
+\bibitem{fbpconvnet} Jin, McCann, Froustey, Unser. Deep convolutional neural network for inverse problems in imaging. \emph{IEEE TIP}, 2017.
+\bibitem{lpd} Adler, \"Oktem. Learned primal-dual reconstruction. \emph{IEEE TMI}, 2018.
+\bibitem{modl} Aggarwal, Mani, Jacob. MoDL: model-based deep learning architecture for inverse problems. \emph{IEEE TMI}, 2019.
+\bibitem{dolce} Liu et al. DOLCE: a model-based probabilistic diffusion framework for limited-angle CT reconstruction. \emph{ICCV}, 2023.
+\bibitem{lodopab} Leuschner et al. LoDoPaB-CT, a benchmark dataset for low-dose CT reconstruction. \emph{Scientific Data}, 2021.
+\bibitem{film} Perez et al. FiLM: visual reasoning with a general conditioning layer. \emph{AAAI}, 2018.
+\end{thebibliography}
+\end{frame}
+\endinput
