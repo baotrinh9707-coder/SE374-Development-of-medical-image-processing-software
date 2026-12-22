@@ -1,0 +1,107 @@
+\subsection{Introduction}
+\begin{frame}{Introduction -- Limited-Angle CT}
+\textbf{Can we reconstruct a CT slice when projections only cover a continuous arc?}
+
+\begin{itemize}
+\item Full 2D parallel-beam CT measures $180^\circ$. In \textbf{limited-angle CT}, the gantry, C-arm or patient position restricts the scan to an arc, e.g.\ $90^\circ$.
+\item Unlike sparse-view CT (few angles \emph{spread} over $180^\circ$), whole edge directions are never observed $\Rightarrow$ FBP gives streaks and missing edges.
+\end{itemize}
+
+\vspace{0.2em}
+\centering
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{ccccc}
+\includegraphics[height=2.15cm,width=1.9cm]{shepp_sino_90} &
+\raisebox{1cm}{$\xrightarrow{\text{FBP}}$} &
+\includegraphics[height=2.15cm]{shepp_fbp_90} &
+\raisebox{1cm}{$\xrightarrow{\text{ours}}$} &
+\includegraphics[height=2.15cm]{shepp_gt} \\
+{\scriptsize \textbf{Input:} sinogram, $0^\circ$--$90^\circ$} & &
+{\scriptsize FBP from the $90^\circ$ arc} & &
+{\scriptsize \textbf{Output:} target image}
+\end{tabular}
+
+\vspace{0.1em}
+{\tiny\mdseries Shepp--Logan phantom ($256\times256$) simulated with \texttt{report/scripts/make\_figures.py}; hatched rows = unmeasured angles.}
+\end{frame}
+
+\begin{frame}{Introduction -- Why the Position of the Arc Matters}
+\begin{columns}[c]
+\begin{column}{0.36\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.8]
+  \fill[blue!25] (0,0) -- (0:1.35) arc (0:90:1.35) -- cycle;
+  \fill[blue!25] (0,0) -- (180:1.35) arc (180:270:1.35) -- cycle;
+  \fill[red!12] (0,0) -- (90:1.35) arc (90:180:1.35) -- cycle;
+  \fill[red!12] (0,0) -- (270:1.35) arc (270:360:1.35) -- cycle;
+  \draw[-{Stealth}] (-1.6,0) -- (1.6,0) node[right] {\scriptsize $\xi_1$};
+  \draw[-{Stealth}] (0,-1.6) -- (0,1.6) node[above] {\scriptsize $\xi_2$};
+  \node[blue!60!black,font=\tiny,align=center] at (45:0.85) {measured\\directions};
+  \node[red!70!black,font=\tiny,align=center] at (135:0.85) {missing\\wedge};
+\end{tikzpicture}
+
+{\tiny Fourier slice theorem: a $90^\circ$ arc fills only a double wedge of the frequency plane.}
+\end{column}
+\begin{column}{0.62\textwidth}
+\begin{itemize}
+\item An edge is recovered stably only if some measured ray is \textbf{tangent} to it (Frikel \& Quinto).
+\item Rotating the arc changes \textbf{which edge orientations} are missing.
+\end{itemize}
+\end{column}
+\end{columns}
+
+\vspace{0.1em}
+\centering
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{cccc}
+\includegraphics[height=1.75cm]{bars_gt} &
+\includegraphics[height=1.75cm]{bars_fbp_arc0_w90} &
+\includegraphics[height=1.75cm]{bars_fbp_arc45_w90} &
+\includegraphics[height=1.75cm]{bars_fbp_arc90_w90} \\
+{\scriptsize Reference} & {\scriptsize FBP, $0^\circ$--$90^\circ$} & {\scriptsize FBP, $45^\circ$--$135^\circ$} & {\scriptsize FBP, $90^\circ$--$180^\circ$}
+\end{tabular}
+
+\vspace{0.1em}
+{\small\textbf{Research question:} with the architecture and training data fixed, does telling a U-Net the \emph{position and width} of the scan arc improve edge preservation across orientations on an \textbf{unseen} arc?}
+\end{frame}
+
+\subsection{Related Work \& Gaps}
+\begin{frame}{Related Work \& Gaps}
+\centering
+\footnotesize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{3.3cm}|>{\raggedright\arraybackslash}p{4.3cm}|}
+\hline
+\textbf{Direction} & \textbf{Representative work} & \textbf{Limitation for our setting} \\
+\hline
+Iterative + directional priors & TV, Directional-TV & Slow; hand-crafted prior cannot fill the missing wedge \\
+\hline
+Post-processing CNN & FBPConvNet & No measurement model; trained for one fixed geometry \\
+\hline
+Learned + projection model & Learned Primal-Dual, MoDL, Unrolled SART, Learning the Invisible & Unrolling is costly; arc is fixed during training \\
+\hline
+Sinogram completion & ICIP 2025, PCGA-Net & Errors in inpainted views propagate to the image \\
+\hline
+Diffusion / INR & DOLCE, Geometry-Aware Diffusion, INR & Heavy compute or per-scan optimization \\
+\hline
+\end{tabular}
+
+\vspace{0.6em}
+\small\textbf{Benchmarks / data:} LoDoPaB-CT (patient-level splits), DM4CT (ICLR 2026).
+\end{frame}
+
+\begin{frame}{Related Work \& Gaps}
+\textbf{Papers provided by the instructor (sparse-view CT)}
+\begin{itemize}
+\item \textbf{Long-sequence modeling} (Bui, Le \& Nguyen, 2026): $2\times2$ tokens + long-sequence model $\Rightarrow$ fine local detail \emph{and} global structure.
+\item \textbf{CG-GLORE} (Le et al., 2026): conjugate-gradient updates with the projection model + local/global feature network.
+\item Both evaluate \emph{sparse-view} CT; we test their two ideas (\textbf{local + global features}, \textbf{projection-model updates}) on limited-angle CT with continuous arcs.
+\end{itemize}
+
+\vspace{0.5em}
+\begin{block}{Research gap}
+Learned limited-angle methods are typically trained and tested on \textbf{one fixed arc}. How a lightweight model behaves on an \textbf{unseen arc position or width} -- and which \textbf{edge orientations} it loses -- is rarely measured.
+\end{block}
+\end{frame}
+\endinput

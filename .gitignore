@@ -1,0 +1,23 @@
+.vscode/
+__pycache__/
+*.pyc
+.DS_Store
+
+# LaTeX auxiliaries
+*.aux
+*.log
+*.out
+*.toc
+*.nav
+*.snm
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.vrb
+
+# Course materials from the instructor (kept locally, not redistributed)
+SE374_BaoCaoDoAn.pdf
+SAIConference_PAPER_FORMAT.docm
+SAI_Paper_Format_Latex_Conference.zip

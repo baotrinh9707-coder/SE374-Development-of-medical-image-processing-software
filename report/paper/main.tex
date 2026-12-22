@@ -1,0 +1,47 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SE374 project report -- SAI / Springer proceedings format (svproc, 1 column)
+% Limits from the course guide: <= 8 pages of content, <= 2 pages of
+% references, appendix optional and unlimited. SAI template: >= 8 references,
+% all cited in the text, numeric citations in square brackets.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass{svproc}
+
+\usepackage{url}
+\def\UrlFont{\rmfamily}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+
+\graphicspath{{../slides/images/}}
+\raggedbottom
+
+\begin{document}
+\mainmatter
+
+\title{Scan-Arc-Aware Limited-Angle CT Reconstruction with a Small U-Net and Projection-Based Refinement}
+\titlerunning{Scan-Arc-Aware Limited-Angle CT}
+
+% TODO: list every team member and the corresponding author's e-mail
+% (mandatory in the SAI template).
+\author{Bao Trinh\inst{1} \and TODO Member\inst{1}}
+\authorrunning{B. Trinh et al.}
+\institute{University of Information Technology, VNU-HCM, Ho Chi Minh City, Vietnam\\
+\email{TODO@gm.uit.edu.vn}}
+
+\maketitle
+
+\begin{abstract}
+\input{content/abstract}
+\keywords{Limited-angle computed tomography, deep learning, U-Net, data consistency, scan-arc conditioning}
+\end{abstract}
+
+\input{content/introduction}
+\input{content/related_work}
+\input{content/method}
+\input{content/experiments}
+\input{content/conclusion}
+
+\input{content/references}
+
+\end{document}

@@ -1,0 +1,23 @@
+\section{Proposed Method}
+
+Let $x\in\mathbb{R}^{N\times N}$ be the image and $A_\Theta$ the parallel-beam projection operator restricted to the arc $\Theta=[\varphi,\varphi+w]$. The measurements are $y_\Theta = A_\Theta x + n$. Our pipeline has three stages.
+
+\subsection{Initial Reconstruction}
+FBP with a Ram-Lak filter is applied to the measured angles only, giving $x_0$.
+
+\subsection{Scan-Arc-Conditioned U-Net}
+A small U-Net $f_\theta$ predicts a residual correction, $x_1 = x_0 + f_\theta(x_0; c_\Theta)$. The arc is encoded by its centre $\varphi_c=\varphi+w/2$ and width $w$:
+\begin{equation}
+c_\Theta = \left(\cos 2\varphi_c,\ \sin 2\varphi_c,\ w/180^\circ\right).
+\end{equation}
+The doubled angle reflects the $180^\circ$ periodicity of parallel-beam geometry. A small multilayer perceptron maps $c_\Theta$ to a scale $\gamma$ and shift $\beta$ for each U-Net block, which modulate the features as $h\mapsto\gamma(c_\Theta)\odot h+\beta(c_\Theta)$ (FiLM \cite{perez2018film}). The unconditioned variant uses $\gamma=1$, $\beta=0$ and is otherwise identical.
+
+\subsection{Projection-Based Refinement}
+The final image solves
+\begin{equation}
+\hat{x} = \arg\min_x \tfrac{1}{2}\|A_\Theta x - y_\Theta\|_2^2 + \tfrac{\mu}{2}\|x-x_1\|_2^2,
+\end{equation}
+approximately, with a few conjugate-gradient iterations. Because $A_\Theta$ contains only the measured angles, this step corrects visible edges and leaves the missing-wedge content to the network.
+
+% TODO: architecture details (depth, channels, parameters), loss, optimizer, training schedule.
+\endinput
