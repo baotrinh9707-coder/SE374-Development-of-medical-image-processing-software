@@ -12,6 +12,7 @@
 \usepackage{float}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
 
 \graphicspath{{../slides/images/}}
 \raggedbottom
@@ -19,20 +20,19 @@
 \begin{document}
 \mainmatter
 
-\title{Scan-Arc-Aware Limited-Angle CT Reconstruction with a Small U-Net and Projection-Based Refinement}
+\title{ArcF-MoDL for Limited-Angle CT Reconstruction}
 \titlerunning{Scan-Arc-Aware Limited-Angle CT}
 
-% TODO: list every team member and the corresponding author's e-mail
-% (mandatory in the SAI template).
-\author{Bao Trinh\inst{1} \and TODO Member\inst{1}}
-\authorrunning{B. Trinh et al.}
-\institute{University of Information Technology, VNU-HCM, Ho Chi Minh City, Vietnam\\
-\email{TODO@gm.uit.edu.vn}}
+\author{Bao Trinh\inst{1}}
+\authorrunning{B. Trinh}
+\institute{University of Information Technology, VNU-HCM, Ho Chi Minh City, Vietnam}
 
 \maketitle
 
 \begin{abstract}
+\setlength{\emergencystretch}{1em}
 \input{content/abstract}
+\par
 \keywords{Limited-angle computed tomography, deep learning, U-Net, data consistency, scan-arc conditioning}
 \end{abstract}
 
@@ -42,6 +42,7 @@
 \input{content/experiments}
 \input{content/conclusion}
 
+\clearpage
 \input{content/references}
 
 \end{document}

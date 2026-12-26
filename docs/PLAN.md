@@ -40,9 +40,12 @@ All learned variants use the same image L1, SSIM, and missing-wedge spectral tra
 
 - [x] Review the instructor-provided papers and related methods.
 - [x] Implement the data pipeline, projection operators, seven configurations, evaluation, notebook, and demo.
+- [x] Verify the smoke run, checkpoint loading, and generated evaluation outputs.
 - [ ] Complete full Phantom and LoDoPaB-CT runs.
 - [ ] Review reconstructions and failure cases. Fill the report and slides with verified full-run results.
 - [ ] Publish the final checkpoints and reproduce the tables from a fresh clone.
+
+See the [submission guide](SUBMISSION.md) for the full-run exports and reproduction checklist.
 
 ## Decision log
 

@@ -1,92 +1,76 @@
-\subsection{Method Overview}
-\begin{frame}{Method Overview -- Pipeline}
+\begin{frame}{ArcF-MoDL Architecture}
 \centering
-\begin{tikzpicture}[
-  node distance=0.45cm,
-  box/.style={draw, rounded corners=2pt, align=center, font=\scriptsize, minimum height=0.95cm, inner sep=3pt},
-  data/.style={box, fill=gray!12},
-  net/.style={box, fill=blue!15, draw=blue!60!black},
-  dc/.style={box, fill=orange!18, draw=orange!70!black},
-  arr/.style={-{Stealth}, thick}]
-  \node[data] (y) {Sinogram\\$y_\Theta$};
-  \node[box, right=of y] (fbp) {FBP\\$x_0 = A_\Theta^{\dagger} y_\Theta$};
-  \node[net, right=of fbp, minimum width=2.2cm] (unet) {Small U-Net\\$x_1 = x_0 + f_\theta(x_0;\,c_\Theta)$};
-  \node[dc, right=of unet] (dc) {Data\\consistency};
-  \node[data, right=of dc] (out) {$\hat{x}$};
-  \node[box, fill=green!12, draw=green!50!black, above=0.55cm of unet] (arc) {Scan arc $\Theta=[\varphi,\varphi+w]$\\$c_\Theta=(\cos 2\varphi_c,\ \sin 2\varphi_c,\ w/180^\circ)$};
-  \draw[arr] (y) -- (fbp);
-  \draw[arr] (fbp) -- (unet);
-  \draw[arr] (unet) -- (dc);
-  \draw[arr] (dc) -- (out);
-  \draw[arr, green!50!black] (arc) -- node[right, font=\tiny] {FiLM} (unet);
-  \draw[arr, orange!70!black] (y.south) -- ++(0,-0.55) -| node[pos=0.25, below, font=\tiny] {measured projections $y_\Theta$} (dc.south);
+\begin{tikzpicture}[node distance=3.8mm,
+  box/.style={draw=blue!65!black,fill=blue!7,rounded corners,align=center,font=\small,text height=1.8ex,text depth=.3ex,minimum height=10mm},
+  arrow/.style={-{Stealth},thick}]
+\node[box] (f) {Ramp FBP};
+\node[box,right=of f] (u) {Residual U-Net};
+\node[box,right=of u] (c) {CG update};
+\node[box,right=of c] (o) {CT slice};
+\draw[arrow] (f) -- (u);
+\draw[arrow] (u) -- (c);
+\draw[arrow] (c) -- (o);
+\draw[arrow] (c.south) -- ++(0,-.5) -| (u.south);
+\node[above=3mm of u,align=center,font=\scriptsize] (arc) {Scan arc and\\Fourier wedge};
+\node[above=3mm of c,align=center,font=\scriptsize] (sino) {Measured\\sinogram};
+\draw[arrow] (arc) -- (u);
+\draw[arrow] (sino) -- (c);
 \end{tikzpicture}
 
-\vspace{0.6em}
-\begin{enumerate}
-\item \textbf{FBP} gives a fast initial image from the measured angles only.
-\item \textbf{Arc-conditioned U-Net} predicts a residual correction (FBPConvNet-style), told \emph{where} the arc is and \emph{how wide} it is.
-\item \textbf{Data consistency} re-projects the image at the measured angles and corrects it toward $y_\Theta$ (CG-GLORE-style projection updates).
-\end{enumerate}
+\vspace{1em}
+\begin{itemize}
+\item Three stages share one U-Net.
+\item FiLM carries the arc center and width into the encoder and decoder.
+\item A Fourier mask guides feature mixing at the bottleneck.
+\end{itemize}
 \end{frame}
 
-\begin{frame}{Method -- Scan-Arc Conditioning}
-\textbf{Why condition on the arc?} The artifacts of FBP depend on $\Theta$: the same U-Net must remove \emph{different} streaks and restore \emph{different} edges for each arc.
-
-\vspace{0.3em}
+\begin{frame}{Arc Conditioning and Fourier Gating}
 \begin{itemize}
-\item \textbf{Arc code:} centre $\varphi_c = \varphi + w/2$ and width $w$
+\item Encode the center and width as $(\cos 2\varphi_c,\sin 2\varphi_c,w/180^\circ)$.
+\item FiLM applies channel-wise scaling and shifts to spatial features.
+\item Split the Fourier features into the visible and missing sectors:
 \[
-c_\Theta = \big(\cos 2\varphi_c,\ \sin 2\varphi_c,\ w/180^\circ\big)
+H_{\rm vis}=M_\Theta H,\qquad H_{\rm miss}=(1-M_\Theta)H.
 \]
-using $2\varphi_c$ because parallel-beam geometry is $180^\circ$-periodic ($\varphi$ and $\varphi+180^\circ$ are the same arc).
-\item \textbf{FiLM injection:} a small MLP maps $c_\Theta$ to a scale and shift per U-Net block, $h \mapsto \gamma(c_\Theta)\odot h + \beta(c_\Theta)$; negligible extra parameters.
-\item \textbf{Unconditioned variant:} same U-Net with $\gamma=1,\ \beta=0$ $\Rightarrow$ the ablation isolates the effect of the arc code.
-\item \textbf{Training arcs:} $60^\circ$ and $120^\circ$ at several positions; $90^\circ$ and some positions are held out for testing.
+\item Mix channels independently in each sector and transform back to image space.
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Method -- Projection-Based Refinement (Data Consistency)}
-\textbf{Goal:} agree with what was actually measured, without trusting the network on the measured angles.
-
+\begin{frame}{Projection Consistency at Each Stage}
 \[
-\hat{x} = \arg\min_x \ \tfrac{1}{2}\,\|A_\Theta x - y_\Theta\|_2^2 + \tfrac{\mu}{2}\,\|x - x_1\|_2^2
+z^{(k)}=x^{(k-1)}+f_\theta(x^{(k-1)};\Theta)
 \]
-
+\[
+(A_\Theta^\top A_\Theta+\mu I)x^{(k)}
+ = A_\Theta^\top y_\Theta+\mu z^{(k)}.
+\]
 \begin{itemize}
-\item Solved with a few \textbf{conjugate-gradient} steps (or gradient steps $x_{k+1} = x_k - \eta\big(A_\Theta^\top(A_\Theta x_k - y_\Theta) + \mu(x_k - x_1)\big)$).
-\item $A_\Theta$ only contains the \textbf{measured} angles $\Rightarrow$ corrects visible edges, keeps the network's prior in the missing wedge.
-\item No extra trainable parameters; can be applied at test time or unrolled in training.
+\item Four conjugate-gradient iterations refine each residual prediction.
+\item One learned positive $\mu$ balances the measured projections and the prior.
+\item The loss uses image L1, SSIM, and a missing-wedge spectral term.
 \end{itemize}
-
-\vspace{0.3em}
-\begin{alertblock}{Caveat (Learning the Invisible)}
-Two images can match $y_\Theta$ equally well yet differ at invisible edges $\Rightarrow$ reprojection error alone is not enough; we also report edge metrics by orientation.
-\end{alertblock}
 \end{frame}
 
-\subsection{Benchmark Methods}
-\begin{frame}{Benchmark Methods \& Ablation}
-\textbf{Classical baselines}
-\begin{itemize}
-\item \textbf{FBP} (Ram-Lak filter) on the measured angles.
-\item \textbf{Iterative TV:} $\ \min_x \tfrac{1}{2}\|A_\Theta x - y_\Theta\|_2^2 + \lambda\,\mathrm{TV}(x)$, $\lambda$ tuned on validation arcs.
-\end{itemize}
-
-\textbf{Ablation} -- same U-Net, same data splits, two switches:
-
-\vspace{0.2em}
-\centering
+\begin{frame}{Baselines and Ablations}
 \small
-\begin{tabular}{lccl}
+\begin{tabular}{@{}ll@{}}
 \toprule
-\textbf{Config} & \textbf{Arc code} & \textbf{Data consistency} & \textbf{Corresponds to} \\
+Method & Comparison \\
 \midrule
-U & -- & -- & FBPConvNet-style baseline \\
-U + DC & -- & \checkmark & projection refinement only \\
-U + Arc & \checkmark & -- & conditioning only \\
-\textbf{U + Arc + DC} & \checkmark & \checkmark & \textbf{full method} \\
+FBP & Analytical reconstruction \\
+Iterative TV & Model-based optimization \\
+Rotation-Canonical U-Net + DC & Rotation to a common arc center \\
+U-Net & Image post-processing \\
+U-Net + FiLM & Arc information \\
+U-Net + FiLM + Fourier & Fourier-wedge gating \\
+ArcF-MoDL & Three shared stages with CG \\
 \bottomrule
 \end{tabular}
+
+\vspace{.5em}
+{\footnotesize
+Phantom: 1,000/200/200 images. LoDoPaB-CT: 2,000/320/320 patient-disjoint slices.
+Both use $128\times128$ images and 60 views.}
 \end{frame}
 \endinput

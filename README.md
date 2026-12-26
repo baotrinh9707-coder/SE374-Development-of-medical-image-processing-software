@@ -6,7 +6,7 @@ Course project for **SE374 — Development of Medical Image Processing Software*
 
 ## Run the notebook
 
-On Colab, click **Open in Colab**, select a GPU runtime, and run the notebook cells in order. The setup cell clones this repository into the runtime. Start with `PROFILE = "smoke"`, then switch to `"phantom"` for the full synthetic experiment. Set `SAVE_TO_DRIVE = True` to keep outputs across sessions.
+On Colab, click **Open in Colab**, select a GPU runtime, and run the notebook cells in order. The setup cell clones this repository into the runtime. Start with `PROFILE = "smoke"`, then switch to `"phantom"` for the full synthetic experiment. Set `SAVE_TO_DRIVE = True` before training to retain the run directory across sessions. With `SKIP_EXISTING = True`, rerun the training cell to resume from the latest completed epoch.
 
 ### Local setup
 
@@ -26,7 +26,7 @@ Open [ArcF_MoDL.ipynb](ArcF_MoDL.ipynb) in VS Code or Jupyter, then run the cell
 | `phantom` | 128×128 orientation phantoms with 1,000 training, 200 validation, and 200 test images. | `runs/phantom/` |
 | `lodopab` | 128×128 resampled CT slices with 2,000 training, 320 validation, and 320 test slices from the official patient-disjoint splits. | `runs/lodopab/` |
 
-The LoDoPaB-CT profile resimulates clean and Poisson-noisy projections from the reference slices. Download and extract `ground_truth_train.zip`, `ground_truth_validation.zip`, and `ground_truth_test.zip` under `data/lodopab/` or set the data path in the notebook. Keep original split filenames. [Official LoDoPaB-CT data archive](https://zenodo.org/records/3384092)
+The LoDoPaB-CT profile resimulates clean and Poisson-noisy projections from the reference slices. Download and extract `ground_truth_train.zip`, `ground_truth_validation.zip`, and `ground_truth_test.zip` under `data/lodopab/` or set the data path in the notebook. Keep original split filenames. The optional `patient_ids_rand_*.csv` files enable patient selection in the demo. [Official LoDoPaB-CT data archive](https://zenodo.org/records/3384092)
 
 ## Run from the command line
 
@@ -39,9 +39,11 @@ python -m scripts.make_report_figs --run-dir runs/smoke
 python -m streamlit run demo/app.py
 ```
 
+Run `python -m unittest discover -s tests -v` to verify the projector and Fourier geometry, official patient indexing, and training resumption.
+
 Select the desired run directory in the demo sidebar. Without checkpoints, the demo can compare FBP and iterative TV. To run the full study, omit `--smoke`, choose the appropriate YAML config, and give each experiment a dedicated run directory. Set `--narrow` on evaluation to include the optional 45° test. CUDA runs can differ in the last digits due to scatter accumulation.
 
-Each run writes a configuration, training histories, the best weights for each learned method, individual and mean test scores, LaTeX tables, and figures. Use smoke outputs to check execution. Use full-run outputs for the report.
+Each run writes a configuration, training histories, the best weights for each learned method, individual and mean test scores, LaTeX tables, and figures. Use smoke outputs to check execution. For exporting full-run results and preparing the hand-in, see the [submission guide](docs/SUBMISSION.md).
 
 ## Repository layout
 

@@ -1,33 +1,16 @@
-\subsection{Summary \& Next Steps}
 \begin{frame}{Conclusion}
-\small
 \begin{itemize}
-\item \textbf{Problem:} limited-angle CT loses whole edge orientations; which ones depend on the \emph{position} of the scan arc.
-\item \textbf{Method:} FBP $\to$ small U-Net conditioned on the arc (FiLM) $\to$ projection-based data consistency.
-\item \textbf{Evaluation:} unseen arc positions and an unseen width, tested separately; 4-way ablation; FBP and TV baselines; edge F1 by orientation alongside PSNR/SSIM.
-\item \textbf{Preliminary:} FBP already shows equal PSNR but different missing edges across arcs $\Rightarrow$ orientation-aware metrics are necessary.
+\item The acquisition arc determines which edge orientations are difficult to recover.
+\item ArcF-MoDL uses the arc in both spatial features and Fourier features, with measurement updates at each stage.
+\item The study tests held-out scan arcs with paired baselines, edge metrics, and spectral error.
 \end{itemize}
 
-\vspace{0.2em}
-\centering
-\scriptsize
-\renewcommand{\arraystretch}{1.2}
-\begin{tabular}{|>{\raggedright\arraybackslash}p{6.4cm}|>{\centering\arraybackslash}p{1.4cm}|}
-\hline
-\textbf{Milestone} & \textbf{Status} \\
-\hline
-Literature review (instructor papers + LACT) & Done \\
-\hline
-Sinogram generation, FBP \& TV baselines & Next \\
-\hline
-Train 4 U-Net variants, test unseen arcs & Planned \\
-\hline
-Metrics, failure analysis, report \& demo & Planned \\
-\hline
-\end{tabular}
+\vspace{0.4em}
+\small \href{https://github.com/baotrinh9707-coder/SE374-Development-of-medical-image-processing-software}{Project repository}
 \end{frame}
 
-\begin{frame}[allowframebreaks]{References}
+\appendix
+\begin{frame}[allowframebreaks,noframenumbering]{References}
 \tiny
 \begin{thebibliography}{99}
 \bibitem{bui2026} Bui, Le, Nguyen. Long-sequence modeling for sparse-view computed tomography reconstruction. \emph{Machine Vision and Applications}, 2026.

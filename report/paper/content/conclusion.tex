@@ -1,7 +1,7 @@
-\section{Conclusion}
+\section{Discussion and Conclusion}
 
-% TODO: summarize the findings once the experiments are complete.
-We proposed a scan-arc-aware pipeline for limited-angle CT that combines FBP, a small U-Net conditioned on the position and width of the scan arc, and a projection-based data-consistency step, together with a protocol that tests unseen arc positions and widths separately and measures edge preservation by orientation.
+ArcF-MoDL places scan geometry in both the image-space feature modulation and the Fourier bottleneck. The data-consistency step constrains the measured views. Multiple reconstructions can agree with those projections while differing on edges in the missing wedge, which motivates inspecting spectral errors and individual failure cases alongside global scores. The model and experiments here use 2D simulated parallel-beam geometry. The effect of fan-beam or cone-beam acquisition and performance on measured clinical projections remain open questions.
 
-\subsubsection{Source Code.} Code and checkpoints: \url{https://github.com/baotrinh9707-coder/SE374-Development-of-medical-image-processing-software}
+\noindent\textbf{Source code.}
+\href{https://github.com/baotrinh9707-coder/SE374-Development-of-medical-image-processing-software}{SE374 project repository}.
 \endinput

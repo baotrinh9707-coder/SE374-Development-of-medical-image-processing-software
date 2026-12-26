@@ -52,8 +52,9 @@ class LoDoPaB(Dataset):
     """Sample slices within LoDoPaB's official, patient-disjoint split files."""
 
     def __init__(self, root, size, count, seed, split):
+        root = Path(root)
         prefix = f"ground_truth_{split}_"
-        paths = sorted(Path(root).rglob(f"{prefix}*.hdf5"))
+        paths = sorted(root.rglob(f"{prefix}*.hdf5"))
         if not paths:
             raise FileNotFoundError(f"No {prefix}*.hdf5 under {root}. Extract the official ground-truth archives.")
         if len({path.name for path in paths}) != len(paths):
@@ -67,10 +68,23 @@ class LoDoPaB(Dataset):
             self.chunks.append(str(path))
             ends.append(length + (ends[-1] if ends else 0))
         self.ends = np.asarray(ends)
-        if count > self.ends[-1]:
+        if not 0 < count <= self.ends[-1]:
             raise ValueError(f"Requested {count} {split} slices, found {self.ends[-1]} in {root}")
         rng = np.random.default_rng(seed + SPLIT_OFFSETS[split])
         self.indices = np.sort(rng.choice(self.ends[-1], size=count, replace=False))
+        self.patient_ids = None
+        metadata = list(root.rglob(f"patient_ids_rand_{split}.csv"))
+        if len(metadata) > 1:
+            raise ValueError(f"Duplicate patient ID files for {split} under {root}")
+        if metadata:
+            chunk_ids = np.array([int(path.stem[len(prefix):]) for path in paths])
+            chunk_offsets = np.r_[0, self.ends[:-1]]
+            chunks = self.ends.searchsorted(self.indices, side="right")
+            official_indices = 128 * chunk_ids[chunks] + self.indices - chunk_offsets[chunks]
+            patient_ids = np.loadtxt(metadata[0], dtype=int, ndmin=1, delimiter=",")
+            if patient_ids.ndim != 1 or max(official_indices) >= len(patient_ids):
+                raise ValueError(f"Patient ID file does not match the official {split} slice indices")
+            self.patient_ids = patient_ids[official_indices]
 
     def __len__(self):
         return len(self.indices)

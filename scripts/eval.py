@@ -10,9 +10,9 @@ import torch
 from torch.utils.data import DataLoader
 
 from src.baselines import iterative_tv
-from src.datasets import make_dataset
-from src.experiment import (TEST_ARCS, generator, load_checkpoint, prepare_batch,
-                            read_config, select_device)
+from src.datasets import make_dataset, poisson_sinogram
+from src.experiment import TEST_ARCS, generator, load_checkpoint, read_config, select_device
+from src.geometry import ParallelBeam
 from src.metrics import measure
 from src.models import LABELS, LEARNED
 
@@ -57,13 +57,17 @@ def export_latex(path, summary):
 
 
 @torch.no_grad()
-def evaluate(run_dir, device="auto", variants=LEARNED, *, narrow=False):
+def evaluate(run_dir, device="auto", variants=LEARNED, *, narrow=False, data_root=None):
     run_dir = Path(run_dir)
     config = read_config(run_dir)
+    if data_root is not None:
+        config["data_root"] = str(data_root)
     device = select_device(device)
     dataset = make_dataset(config, "test")
     loader = DataLoader(dataset, batch_size=config["batch_size"])
     models = {variant: load_checkpoint(run_dir, variant, device) for variant in variants}
+    methods = ("fbp", "tv", *models)
+    example_method = "arcf_modl_k3" if "arcf_modl_k3" in models else methods[-1]
     scenarios = TEST_ARCS if narrow else {name: arcs for name, arcs in TEST_ARCS.items() if name != "narrow_width_45"}
     rows = []
     for scenario, options in scenarios.items():
@@ -75,14 +79,18 @@ def evaluate(run_dir, device="auto", variants=LEARNED, *, narrow=False):
                 indices = range(step, step + len(target))
                 arcs = torch.tensor([options[index % len(options)] for index in indices], dtype=torch.float32, device=device)
                 target = target.to(device)
-                fbp, measured, op = prepare_batch(target, arcs, config, rng, float(noise == "poisson"))
+                op = ParallelBeam(config["size"], arcs, config["views"])
+                measured = op.forward(target)
+                if noise == "poisson":
+                    measured = poisson_sinogram(measured, config["photons"], rng)
                 predictions = {}
-                for name in ("fbp", "tv", *models):
+                for name in methods:
                     if device.type == "cuda":
                         torch.cuda.synchronize(device)
                     start = time.perf_counter()
                     if name == "fbp":
-                        result = op.fbp(measured)
+                        fbp = op.fbp(measured)
+                        result = fbp
                     elif name == "tv":
                         result = iterative_tv(fbp, measured, op, config["tv_weight"], config["tv_iterations"])
                     else:
@@ -91,6 +99,10 @@ def evaluate(run_dir, device="auto", variants=LEARNED, *, narrow=False):
                     if device.type == "cuda":
                         torch.cuda.synchronize(device)
                     ms = 1000 * (time.perf_counter() - start) / len(target)
+                    if name == "fbp":
+                        fbp_ms = ms
+                    else:
+                        ms += fbp_ms
                     values = measure(result, target, measured, op, edges=config["dataset"] == "phantom")
                     values = {key: value.cpu().tolist() for key, value in values.items()}
                     predictions[name] = result
@@ -99,13 +111,14 @@ def evaluate(run_dir, device="auto", variants=LEARNED, *, narrow=False):
                         rows.append(dict(scenario=scenario, noise=noise, method=name, sample=index,
                                          start_deg=start_angle, width_deg=width, runtime_ms=ms,
                                          **{key: vals[item] for key, vals in values.items()}))
-                    if name == 'arcf_modl_k3' or ('arcf_modl_k3' not in models and name == 'tv'):
-                        candidate = int(np.argmax(values['missing_error']))
-                        if values['missing_error'][candidate] > worst:
-                            worst = values['missing_error'][candidate]
-                            example = {"reference": target, "sinogram": measured, "arc": arcs, **predictions}
-                            np.savez_compressed(run_dir / f"example_{scenario}_{noise}.npz",
-                                                **{key: value[candidate].cpu().numpy() for key, value in example.items()})
+                    if name == example_method:
+                        case_errors = np.nan_to_num(values["missing_error"], nan=-np.inf)
+                candidate = int(case_errors.argmax())
+                if case_errors[candidate] > worst or step == 0:
+                    worst = case_errors[candidate]
+                    example = {"reference": target, "sinogram": measured, "arc": arcs, **predictions}
+                    np.savez_compressed(run_dir / f"example_{scenario}_{noise}.npz", sample_index=step + candidate,
+                                        **{key: value[candidate].cpu().numpy() for key, value in example.items()})
                 step += len(target)
             print(f"Evaluated {scenario} / {noise}: {step} slices per method", flush=True)
     write_rows(run_dir / "metrics.csv", rows)
@@ -121,8 +134,9 @@ def main():
     parser.add_argument("--device", default="auto")
     parser.add_argument("--variants", nargs="*", choices=LEARNED, default=LEARNED)
     parser.add_argument("--narrow", action="store_true", help="Also evaluate 45-degree arcs.")
+    parser.add_argument("--data-root", type=Path, help="Location of the LoDoPaB-CT files on this machine.")
     args = parser.parse_args()
-    evaluate(args.run_dir, args.device, args.variants, narrow=args.narrow)
+    evaluate(args.run_dir, args.device, args.variants, narrow=args.narrow, data_root=args.data_root)
 
 
 if __name__ == "__main__":

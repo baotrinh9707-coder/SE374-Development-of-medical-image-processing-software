@@ -14,10 +14,10 @@ By the Fourier slice theorem, a projection at angle $\theta$ samples the 2D Four
 \label{fig:arcs}
 \end{figure}
 
-Learned reconstruction methods are usually trained and evaluated on one fixed arc. We ask: \emph{with the architecture and training data held fixed, does giving a U-Net the position and width of the scan arc improve edge preservation across orientations when the model encounters an unseen arc?} Our contributions are:
+We ask whether supplying scan geometry at multiple points in the reconstruction pipeline helps preserve edges on unseen scan arcs. We investigate the following elements.
 \begin{enumerate}
-\item a lightweight pipeline that combines FBP, a small U-Net conditioned on the scan arc, and a projection-based data-consistency step;
-\item an evaluation protocol that tests unseen arc positions and an unseen arc width separately, with an ablation of conditioning and data consistency;
-\item an orientation-aware analysis using edge F1 scores per orientation group alongside PSNR, SSIM and reprojection error.
+\item ArcF-MoDL combines arc conditioning, Fourier-wedge feature mixing, and three weight-shared reconstruction stages with conjugate-gradient updates.
+\item The evaluation protocol holds out scan positions and widths separately and includes a rotation-canonical baseline.
+\item The analysis reports orientation-specific edge F1 and wedge-separated spectral errors alongside PSNR, SSIM, and reprojection error.
 \end{enumerate}
 \endinput

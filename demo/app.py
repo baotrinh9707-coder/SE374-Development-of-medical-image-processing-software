@@ -25,17 +25,25 @@ def restore(run_directory, variant, device, checkpoint_version):
     return load_checkpoint(run_directory, variant, torch.device(device))
 
 
+@st.cache_resource
+def load_test_slices(data_root, size, count, seed):
+    return LoDoPaB(data_root, size, count, seed, "test")
+
+
 def display_sinogram(sinogram, arcs):
     angles = torch.rad2deg(scan_angles(arcs, sinogram.shape[1]))[0].cpu().numpy()
-    projections = sinogram[0].cpu().numpy().copy()
-    projections[(angles // 180).astype(int) % 2 == 1] = projections[(angles // 180).astype(int) % 2 == 1, ::-1]
-    angles = angles % 180
+    projections = sinogram[0].cpu().numpy()
     # Fill display bins from the nearest sampled direction within the measured arc.
     grid = (np.arange(360) + .5) / 2
-    distance = np.abs((grid[:, None] - angles + 90) % 180 - 90)
-    image = projections[distance.argmin(axis=1)].T
     start, width = arcs[0].cpu().numpy()
-    missing = (grid - start) % 180 >= width
+    offset = (grid - start) % 180
+    unwrapped = start + offset
+    nearest = np.abs(unwrapped[:, None] - angles).argmin(axis=1)
+    selected = projections[nearest]
+    flip = unwrapped >= 180
+    selected[flip] = selected[flip, ::-1]
+    image = selected.T
+    missing = offset >= width
     fig, axis = plt.subplots(figsize=(4, 2.8), layout="constrained")
     axis.imshow(np.ma.array(image, mask=np.broadcast_to(missing, image.shape)),
                 cmap="gray", aspect="auto", extent=(0, 180, 0, image.shape[0]))
@@ -59,12 +67,16 @@ def main():
     if source == "LoDoPaB-CT test slice":
         data_root = st.sidebar.text_input("LoDoPaB-CT folder", config.get("data_root", str(ROOT / "data" / "lodopab")))
         try:
-            test_set = LoDoPaB(data_root, size, config["test_count"], config["seed"], "test")
+            test_set = load_test_slices(data_root, size, config["test_count"], config["seed"])
         except (OSError, ValueError) as error:
             st.error(str(error))
             st.stop()
-        index = st.sidebar.number_input("Test slice index", min_value=0, max_value=len(test_set) - 1)
-        image = test_set[index][None]
+        indices = np.arange(len(test_set))
+        if test_set.patient_ids is not None:
+            patient = st.sidebar.selectbox("Test patient ID", np.unique(test_set.patient_ids).tolist())
+            indices = indices[test_set.patient_ids == patient]
+        index = st.sidebar.number_input("Test slice index", min_value=0, max_value=len(indices) - 1)
+        image = test_set[int(indices[index])][None]
     elif source == "Shepp–Logan":
         image = torch.from_numpy(resize(shepp_logan_phantom(), (size, size), anti_aliasing=True).astype(np.float32))[None, None]
     else:
@@ -87,7 +99,8 @@ def main():
     fig = display_sinogram(sinogram, arcs)
     measurement_col.pyplot(fig)
     plt.close(fig)
-    wedge_col.image(wedge.cpu().numpy().astype(np.float32), caption="Visible Fourier wedge", clamp=True)
+    colors = np.array([[225, 228, 234], [40, 100, 188]], dtype=np.uint8)
+    wedge_col.image(colors[wedge.cpu().numpy().astype(int)], caption="Fourier coverage: blue visible, gray missing")
 
     predictions = {"FBP": fbp, "Iterative TV": iterative_tv(fbp, sinogram, geometry, config["tv_weight"], config["tv_iterations"])}
     for title, variant in (("U-Net", "unet_base"), ("ArcF-MoDL", "arcf_modl_k3")):

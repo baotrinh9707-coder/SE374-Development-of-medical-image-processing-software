@@ -30,7 +30,7 @@ def ssim(prediction, reference):
 def relative_norm(error, reference):
     numerator = error.flatten(1).norm(dim=1)
     denominator = reference.flatten(1).norm(dim=1)
-    return numerator / denominator.clamp_min(1e-8)
+    return (numerator / denominator.clamp_min(1e-8)).masked_fill(denominator <= 1e-8, float("nan"))
 
 
 def training_loss(prediction, reference, arcs):

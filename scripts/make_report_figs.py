@@ -17,7 +17,7 @@ def generate_figures(run_dir):
         summary = list(csv.DictReader(stream))
     for path in sorted(run_dir.glob("example_*.npz")):
         with np.load(path) as case:
-            methods = [method for method in ("fbp", "tv", "unet_base", "arcf_modl_k3") if method in case]
+            methods = [method for method in ("fbp", "tv", "unet_base", "unet_rot_canon", "arcf_modl_k3") if method in case]
             target = case["reference"].squeeze()
             prediction = case[methods[-1]].squeeze()
             height, width = target.shape
@@ -30,7 +30,8 @@ def generate_figures(run_dir):
             for index, key in enumerate(["reference", *methods]):
                 image = case[key].squeeze()
                 axes[0, index].imshow(image, cmap="gray", vmin=0, vmax=1)
-                axes[0, index].set_title(METHODS.get(key, "Reference"))
+                name = "Rotation-canonical" if key == "unet_rot_canon" else METHODS.get(key, "Reference")
+                axes[0, index].set_title(name)
                 axes[0, index].add_patch(plt.Rectangle((left, top), 2*radius, 2*radius, fill=False, color="#ffb347"))
                 axes[1, index].imshow(image[zoom], cmap="gray", vmin=0, vmax=1)
                 error_image = axes[2, index].imshow(abs(image-target), cmap="magma", vmin=0, vmax=0.5)

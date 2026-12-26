@@ -10,4 +10,4 @@ The training script saves each configuration's best validation checkpoint under 
 | `unet_film_fourier.pt` | FiLM with Fourier-wedge gating |
 | `arcf_modl_k3.pt` | Full ArcF-MoDL with three weight-shared stages |
 
-Keep the run's `config.json` next to the `checkpoints/` directory when sharing a run. The evaluation script verifies that configuration against checkpoint metadata. The repository's smoke-run weights are generated locally by the notebook and serve as an execution check. The final submission needs the checkpoints from the full Phantom and LoDoPaB-CT runs.
+Keep the run's `config.json` next to the `checkpoints/` directory when sharing a run. For LoDoPaB-CT, `scripts.eval --data-root` can point to the extracted split files on another machine. `training_state/` contains optimizer and scheduler state for resuming interrupted runs. For the submission, publish `config.json` and the five best weights per full experiment. Smoke-run weights serve as an execution check.

@@ -1,37 +1,39 @@
 \section{Experiments}
 
-\subsection{Setup}
-We first use phantoms containing small structures at different orientations, then a subset of LoDoPaB-CT \cite{leuschner2021} with simulated sinograms, split by patient. Models are trained on $60^\circ$ and $120^\circ$ arcs at several positions. We test unseen arc positions at the training widths and an unseen $90^\circ$ width separately. When positions are compared at the same width, the number of projections is fixed.
+\subsection{Data and held-out acquisitions}
+The orientation phantom contains six bars at $30^\circ$ intervals, with randomized positions, sizes, and contrasts. The full protocol uses 1,000, 200, and 200 training, validation, and test phantoms. For chest CT, we sample 2,000, 320, and 320 slices from the official patient-disjoint training, validation, and test partitions of LoDoPaB-CT \cite{leuschner2021}. Both full profiles use $128\times128$ inputs and 60 projection views. We simulate noiseless and Poisson transmission measurements using 4,096 incident photons per detector bin in the noisy case.
 
-\paragraph{Baselines and ablation.} We compare with FBP and with iterative TV reconstruction. Keeping the U-Net architecture and data splits fixed, we evaluate four configurations by enabling or disabling arc conditioning and data consistency (Table~\ref{tab:ablation}).
+Training uses starts spaced by $30^\circ$ and widths of $60^\circ$, $75^\circ$, $105^\circ$, and $120^\circ$. The unseen-position test uses starts at $15^\circ$, $45^\circ$, $75^\circ$, and $135^\circ$ with widths of $60^\circ$ or $120^\circ$. The unseen-width test uses $90^\circ$ at the training starts. Every method receives the same sinogram for a test case.
 
-\paragraph{Metrics.} PSNR, SSIM, the reprojection error at the measured angles, and edge F1 scores by orientation group on the phantoms. Since two reconstructions can agree equally well with the measurements and still differ at invisible edges \cite{bubba2019}, projection errors are read together with the edge metrics and reference images.
+\subsection{Baselines and ablations}
+We compare ramp FBP, Chambolle--Pock isotropic TV, a residual U-Net, U-Net with FiLM, U-Net with FiLM and Fourier gating, Rotation-Canonical U-Net with one CG stage, and full ArcF-MoDL. The canonical baseline rotates the initial image to a $90^\circ$ arc center, predicts a correction conditioned on width, and rotates the correction back before data consistency. All learned methods select checkpoints by validation PSNR.
 
-\subsection{Results}
+\subsection{Metrics and results}
+We report PSNR, SSIM, and the relative reprojection residual. The visible- and missing-wedge errors normalize the Fourier residual by the reference spectral energy in each sector. We omit relative scores with zero reference energy. Phantom edge F1 uses Sobel edges grouped by tangent orientation and a one-pixel localization tolerance.
 
-\begin{table}
-\caption{Ablation on unseen arc positions. TODO: fill in after training}
-\label{tab:ablation}
-\begin{center}
-\begin{tabular}{lcccccc}
-\toprule
-Method & Arc code & DC & PSNR & SSIM & Reproj.\ err. & Edge F1 \\
-\midrule
-FBP & -- & -- & & & & \\
-TV & -- & -- & & & & \\
-U-Net & -- & -- & & & & \\
-U-Net + DC & -- & \checkmark & & & & \\
-U-Net + Arc & \checkmark & -- & & & & \\
-U-Net + Arc + DC & \checkmark & \checkmark & & & & \\
-\bottomrule
-\end{tabular}
-\end{center}
-\end{table}
-
-% TODO: main result (unseen positions), secondary result (unseen 90-degree width),
-% per-orientation edge F1, qualitative figure with zoomed crops.
-
-\subsection{Discussion}
-% TODO: when does the arc code help or fail; memorization of training arcs; trade-off
-% between PSNR and edge F1; limitations (2D parallel beam, simulated data).
+\newcommand{\datasetresults}[2]{%
+  \par\medskip\noindent\textbf{#2}\par\smallskip
+  \IfFileExists{../results/#1_primary.tex}{%
+    \begin{table}[H]\centering\small
+    \caption{#2 with clean measurements and unseen positions. PSNR is in dB.}
+    \resizebox{\linewidth}{!}{\input{../results/#1_primary.tex}}
+    \end{table}
+    \begin{table}[H]\centering\small
+    \caption{#2 secondary tests. Columns show mean PSNR (dB) for clean unseen width, noisy unseen position, and noisy unseen width.}
+    \resizebox{\linewidth}{!}{\input{../results/#1_secondary.tex}}
+    \end{table}
+    \begin{figure}[htbp]\centering
+    \includegraphics[width=\linewidth,height=.25\textheight,keepaspectratio]{../results/#1_example_unseen_positions_clean.png}
+    \caption{#2 failure-case inspection. The reference, zoomed crop, and absolute error map share the same crop location across methods.}
+    \end{figure}
+  }{Full-profile results are pending.}%
+}
+\datasetresults{phantom}{Orientation phantoms}
+\datasetresults{lodopab}{LoDoPaB-CT}
+\IfFileExists{../results/phantom_orientation_edge_f1.png}{%
+  \begin{figure}[htbp]\centering
+  \includegraphics[width=.76\linewidth,height=.20\textheight,keepaspectratio]{../results/phantom_orientation_edge_f1.png}
+  \caption{Phantom edge F1 by orientation on the clean unseen-position test.}
+  \end{figure}
+}{}
 \endinput

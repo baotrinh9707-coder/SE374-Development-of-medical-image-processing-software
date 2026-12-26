@@ -15,7 +15,7 @@
 \includegraphics[height=2.15cm,width=1.9cm]{shepp_sino_90} &
 \raisebox{1cm}{$\xrightarrow{\text{FBP}}$} &
 \includegraphics[height=2.15cm]{shepp_fbp_90} &
-\raisebox{1cm}{$\xrightarrow{\text{ours}}$} &
+\raisebox{1cm}{$\xrightarrow{\text{target}}$} &
 \includegraphics[height=2.15cm]{shepp_gt} \\
 {\scriptsize \textbf{Input:} sinogram, $0^\circ$--$90^\circ$} & &
 {\scriptsize FBP from the $90^\circ$ arc} & &
@@ -23,7 +23,10 @@
 \end{tabular}
 
 \vspace{0.1em}
-{\tiny\mdseries Shepp--Logan phantom ($256\times256$) simulated with \texttt{report/scripts/make\_figures.py}; hatched rows = unmeasured angles.}
+{\tiny Shepp--Logan simulation. Hatched rows indicate unmeasured angles.}
+
+\vspace{0.5em}
+\fbox{\scriptsize FBP $\longrightarrow$ Arc-conditioned U-Net and Fourier gate $\rightleftarrows$ CG update}
 \end{frame}
 
 \begin{frame}{Introduction -- Why the Position of the Arc Matters}
@@ -77,9 +80,9 @@
 \hline
 Iterative + directional priors & TV, Directional-TV & Slow; hand-crafted prior cannot fill the missing wedge \\
 \hline
-Post-processing CNN & FBPConvNet & No measurement model; trained for one fixed geometry \\
+Post-processing CNN & FBPConvNet & Refines an initial image in image space \\
 \hline
-Learned + projection model & Learned Primal-Dual, MoDL, Unrolled SART, Learning the Invisible & Unrolling is costly; arc is fixed during training \\
+Learned + projection model & Learned Primal-Dual, MoDL, Unrolled SART, Learning the Invisible & Repeated projection operations add computation \\
 \hline
 Sinogram completion & ICIP 2025, PCGA-Net & Errors in inpainted views propagate to the image \\
 \hline
@@ -101,7 +104,7 @@ Diffusion / INR & DOLCE, Geometry-Aware Diffusion, INR & Heavy compute or per-sc
 
 \vspace{0.5em}
 \begin{block}{Research gap}
-Learned limited-angle methods are typically trained and tested on \textbf{one fixed arc}. How a lightweight model behaves on an \textbf{unseen arc position or width} -- and which \textbf{edge orientations} it loses -- is rarely measured.
+The study asks how a lightweight model transfers to \textbf{unseen arc positions and widths}. We compare explicit arc conditioning against image rotation and measure errors by \textbf{edge orientation}.
 \end{block}
 \end{frame}
 \endinput

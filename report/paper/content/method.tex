@@ -1,23 +1,30 @@
-\section{Proposed Method}
+\section{Method}
 
-Let $x\in\mathbb{R}^{N\times N}$ be the image and $A_\Theta$ the parallel-beam projection operator restricted to the arc $\Theta=[\varphi,\varphi+w]$. The measurements are $y_\Theta = A_\Theta x + n$. Our pipeline has three stages.
+\begin{figure}[H]\centering
+\footnotesize
+\fbox{Ramp FBP}
+$\longrightarrow$
+\fbox{FiLM U-Net + Fourier wedge}
+$\rightleftarrows$
+\fbox{CG update}
+$\longrightarrow$
+\fbox{CT slice}
+\caption{ArcF-MoDL alternates an arc-conditioned residual predictor with a measured-projection update. The same predictor runs in all three stages.}
+\end{figure}
 
-\subsection{Initial Reconstruction}
-FBP with a Ram-Lak filter is applied to the measured angles only, giving $x_0$.
+\subsection{Projection geometry and initialization}
+Let $A_\Theta$ map an $N\times N$ slice to a parallel-beam sinogram, with detector normals sampled at view midpoints in the arc $\Theta=[\varphi,\varphi+w]$. Pixel contributions are interpolated onto adjacent detector bins. Gathering with the same weights gives the discrete transpose, which we check using an inner-product test. Ramp-filtered back projection initializes the reconstruction, $x^{(0)}=\mathrm{FBP}(y_\Theta)$.
 
-\subsection{Scan-Arc-Conditioned U-Net}
-A small U-Net $f_\theta$ predicts a residual correction, $x_1 = x_0 + f_\theta(x_0; c_\Theta)$. The arc is encoded by its centre $\varphi_c=\varphi+w/2$ and width $w$:
-\begin{equation}
-c_\Theta = \left(\cos 2\varphi_c,\ \sin 2\varphi_c,\ w/180^\circ\right).
-\end{equation}
-The doubled angle reflects the $180^\circ$ periodicity of parallel-beam geometry. A small multilayer perceptron maps $c_\Theta$ to a scale $\gamma$ and shift $\beta$ for each U-Net block, which modulate the features as $h\mapsto\gamma(c_\Theta)\odot h+\beta(c_\Theta)$ (FiLM \cite{perez2018film}). The unconditioned variant uses $\gamma=1$, $\beta=0$ and is otherwise identical.
+\subsection{Scan-arc conditioning and the Fourier bottleneck}
+Our residual U-Net has three downsampling levels and uses group normalization and SiLU activations. FiLM \cite{perez2018film} scales and shifts feature channels in each block with an affine function of $(\cos 2\varphi_c,\sin 2\varphi_c,w/180^\circ)$, where $\varphi_c=\varphi+w/2$. The doubled angle respects the $180^\circ$ periodicity of parallel-beam normal directions.
 
-\subsection{Projection-Based Refinement}
-The final image solves
-\begin{equation}
-\hat{x} = \arg\min_x \tfrac{1}{2}\|A_\Theta x - y_\Theta\|_2^2 + \tfrac{\mu}{2}\|x-x_1\|_2^2,
-\end{equation}
-approximately, with a few conjugate-gradient iterations. Because $A_\Theta$ contains only the measured angles, this step corrects visible edges and leaves the missing-wedge content to the network.
+For spatial frequencies $\xi$, $M_\Theta(\xi)$ is one when the direction of $\xi$ modulo $180^\circ$ lies inside $\Theta$. The bottleneck computes $H=\mathrm{rFFT}_2(h)$, mixes the channels of $M_\Theta H$ and $(1-M_\Theta)H$ with separate $1\times1$ linear maps, and returns their sum to image space. The mask describes angular coverage in the continuous model. Individual views sample the sector discretely.
 
-% TODO: architecture details (depth, channels, parameters), loss, optimizer, training schedule.
+\subsection{Weight-shared data consistency}
+At stage $k$, the same network predicts a residual, yielding $z^{(k)}=x^{(k-1)}+f_\theta(x^{(k-1)};\Theta)$. We approximately solve
+\[
+  (A_\Theta^\top A_\Theta+\mu I)x^{(k)}
+    = A_\Theta^\top y_\Theta+\mu z^{(k)}
+\]
+using four differentiable conjugate-gradient iterations initialized at $z^{(k)}$. A shared learned $\mu$ is positive by construction and initialized to $0.1$. The full model uses three stages. Training minimizes image L1, $0.1(1-\mathrm{SSIM})$, and $0.1$ times the mean magnitude of the Fourier residual within the missing wedge. The same loss applies to all learned variants.
 \endinput
