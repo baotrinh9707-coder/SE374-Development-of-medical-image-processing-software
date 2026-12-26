@@ -1,6 +1,13 @@
 \section{Discussion and Conclusion}
 
-ArcF-MoDL places scan geometry in both the image-space feature modulation and the Fourier bottleneck. The data-consistency step constrains the measured views. Multiple reconstructions can agree with those projections while differing on edges in the missing wedge, which motivates inspecting spectral errors and individual failure cases alongside global scores. The model and experiments here use 2D simulated parallel-beam geometry. The effect of fan-beam or cone-beam acquisition and performance on measured clinical projections remain open questions.
+\noindent\textbf{Ablation.}
+ArcF-MoDL achieved the highest mean PSNR in all four test conditions on each dataset. On clean measurements at unseen positions, it exceeded the rotation-canonical baseline by 0.62~dB on the phantoms and 1.39~dB on LoDoPaB-CT. Adding Fourier gating to FiLM increased mean PSNR in all four phantom tests and slightly reduced it in all four LoDoPaB-CT tests. For clean unseen positions, the change was from 25.45 to 26.92~dB on the phantoms and from 29.91 to 29.81~dB on LoDoPaB-CT. The full model adds both repeated network updates and CG data consistency, so the gain cannot be attributed to either change alone.
+
+\medskip\noindent\textbf{Sensitivity to noise.}
+On the unseen-position test, Poisson noise reduced the rotation-canonical baseline's mean SSIM from 0.934 to 0.457 on the phantoms and from 0.869 to 0.448 on LoDoPaB-CT. This comparison measures sensitivity to noise for the full baseline. Isolating the effect of rotation and interpolation would require a separate control.
+
+\medskip\noindent\textbf{Limitations.}
+Agreement with the measured projections leaves ambiguity in the missing wedge. Our experiments use simulated 2D parallel-beam projections. Performance on measured clinical data and with fan-beam or cone-beam acquisition remains to be evaluated.
 
 \noindent\textbf{Source code.}
 \href{https://github.com/baotrinh9707-coder/SE374-Development-of-medical-image-processing-software}{SE374 project repository}.

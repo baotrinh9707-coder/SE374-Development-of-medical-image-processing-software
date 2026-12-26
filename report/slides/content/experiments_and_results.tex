@@ -13,6 +13,10 @@
 \showresults{lodopab}{primary}{LoDoPaB-CT}
 \end{column}
 \end{columns}
+\vspace{.7em}
+\begin{block}{Fourier gating after FiLM}
+\small Phantom PSNR rose from 25.45 to 26.92 dB. LoDoPaB-CT PSNR decreased from 29.91 to 29.81 dB. Missing-wedge error fell on both datasets in this test.
+\end{block}
 \end{frame}
 
 \begin{frame}{Unseen Width and Poisson Noise}
@@ -31,15 +35,23 @@
 }{}
 \end{frame}
 
-\begin{frame}{Failure Cases and Demo}
-\IfFileExists{../results/lodopab_example_unseen_positions_clean.png}{%
-  \centering\includegraphics[height=.64\textheight]{../results/lodopab_example_unseen_positions_clean.png}
-}{%
-  \begin{itemize}
-  \item Inspect a high-error reconstruction with a shared zoomed crop and absolute error map.
-  \item Compare the rotational baseline with ArcF-MoDL for the same projections.
-  \item Change the scan arc and enable Poisson noise in the Streamlit demo.
-  \end{itemize}
-}
+\begin{frame}{The Rotation Baseline Loses SSIM Under Poisson Noise}
+\centering
+{\small Mean SSIM at unseen scan positions}
+
+\vspace{.25em}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Dataset & Clean & Poisson \\
+\midrule
+Phantom & 0.934 & 0.457 \\
+LoDoPaB-CT & 0.869 & 0.448 \\
+\bottomrule
+\end{tabular}
+
+\vspace{.4em}
+\includegraphics[width=.98\linewidth,height=.41\textheight,keepaspectratio]{../../runs/lodopab/figures/example_unseen_positions_poisson.png}
+
+\footnotesize One noisy LoDoPaB-CT case with a high ArcF-MoDL missing-wedge error.
 \end{frame}
 \endinput
