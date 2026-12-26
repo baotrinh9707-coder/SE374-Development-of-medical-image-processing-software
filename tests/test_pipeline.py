@@ -11,7 +11,7 @@ import torch
 
 import scripts.train as training
 from src.datasets import LoDoPaB
-from src.experiment import load_config, select_device
+from src.experiment import checkpoint_path, find_checkpoint, load_config, select_device
 from src.geometry import check_geometry, visible_wedge
 from src.metrics import relative_norm
 
@@ -60,6 +60,22 @@ class PipelineTests(unittest.TestCase):
             for name, parameter in expected["model"].items():
                 self.assertTrue(torch.equal(parameter, actual["model"][name]), name)
             self.assertTrue((interrupted / "checkpoints" / f"{variant}.pt").is_file())
+
+    def test_published_checkpoints_and_local_override(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            run = root / "runs" / "phantom"
+            local = checkpoint_path(run, "arcf_modl_k3")
+            published = root / "checkpoints" / "phantom" / local.name
+            published.parent.mkdir(parents=True)
+            published.touch()
+            with patch("src.experiment.PROJECT_ROOT", root):
+                self.assertEqual(find_checkpoint(run, "arcf_modl_k3"), published)
+                local.parent.mkdir(parents=True)
+                local.touch()
+                self.assertEqual(find_checkpoint(run, "arcf_modl_k3"), local)
+                custom = root / "custom" / "phantom"
+                self.assertEqual(find_checkpoint(custom, "arcf_modl_k3"), checkpoint_path(custom, "arcf_modl_k3"))
 
 
 if __name__ == "__main__":

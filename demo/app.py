@@ -15,7 +15,7 @@ from skimage.transform import resize
 
 from src.baselines import iterative_tv
 from src.datasets import LoDoPaB, OrientationPhantom
-from src.experiment import checkpoint_path, generator, load_checkpoint, load_config, prepare_batch, read_config, select_device
+from src.experiment import find_checkpoint, generator, load_checkpoint, load_config, prepare_batch, read_config, select_device
 from src.geometry import scan_angles, visible_wedge
 from src.metrics import measure
 
@@ -104,7 +104,7 @@ def main():
 
     predictions = {"FBP": fbp, "Iterative TV": iterative_tv(fbp, sinogram, geometry, config["tv_weight"], config["tv_iterations"])}
     for title, variant in (("U-Net", "unet_base"), ("ArcF-MoDL", "arcf_modl_k3")):
-        path = checkpoint_path(run_dir, variant)
+        path = find_checkpoint(run_dir, variant)
         if path.is_file():
             network = restore(str(run_dir), variant, str(device), path.stat().st_mtime_ns)
             predictions[title] = network(fbp, sinogram, geometry)

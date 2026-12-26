@@ -6,7 +6,7 @@ from pathlib import Path
 
 from scripts.eval import METHODS
 from scripts.make_report_figs import generate_figures
-from src.experiment import load_config, read_config
+from src.experiment import find_checkpoint, load_config, read_config
 from src.models import LEARNED
 
 
@@ -40,8 +40,7 @@ def prepare_report(run_dir, output):
     fields = ("size", "views", "train_count", "validation_count", "test_count", "epochs")
     if any(config[key] != official[key] for key in fields):
         raise ValueError("Report tables require the full dataset profile. Use summary.csv for pilot results.")
-    checkpoint_dir = run_dir / "checkpoints"
-    if any(not (checkpoint_dir / f"{variant}.pt").is_file() for variant in LEARNED):
+    if any(not find_checkpoint(run_dir, variant).is_file() for variant in LEARNED):
         raise FileNotFoundError("The report requires all five learned checkpoints.")
     with (run_dir / "summary.csv").open(encoding="utf-8") as stream:
         summary = {(row["scenario"], row["noise"], row["method"]): row for row in csv.DictReader(stream)}

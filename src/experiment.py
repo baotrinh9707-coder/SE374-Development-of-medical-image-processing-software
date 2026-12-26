@@ -12,6 +12,7 @@ from .geometry import ParallelBeam
 from .models import make_model
 
 
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 TRAIN_STARTS = (0, 30, 60, 90, 120, 150)
 TRAIN_WIDTHS = (60, 75, 105, 120)
 TRAIN_ARCS = tuple(product(TRAIN_STARTS, TRAIN_WIDTHS))
@@ -79,8 +80,20 @@ def checkpoint_path(run_dir, variant):
     return Path(run_dir) / "checkpoints" / f"{variant}.pt"
 
 
+def find_checkpoint(run_dir, variant):
+    local = checkpoint_path(run_dir, variant)
+    if local.is_file():
+        return local
+    run = Path(run_dir).resolve()
+    if run.parent == PROJECT_ROOT / "runs":
+        published = PROJECT_ROOT / "checkpoints" / run.name / local.name
+        if published.is_file():
+            return published
+    return local
+
+
 def load_checkpoint(run_dir, variant, device):
-    payload = torch.load(checkpoint_path(run_dir, variant), map_location=device, weights_only=True)
+    payload = torch.load(find_checkpoint(run_dir, variant), map_location=device, weights_only=True)
     if payload["variant"] != variant or payload["config"] != read_config(run_dir):
         raise ValueError(f"Checkpoint metadata does not match {run_dir}: {variant}")
     model = make_model(variant, payload["config"]).to(device)

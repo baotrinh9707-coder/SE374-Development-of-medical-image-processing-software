@@ -45,10 +45,53 @@ Select the desired run directory in the demo sidebar. Without checkpoints, the d
 
 Each run writes a configuration, training histories, the best weights for each learned method, individual and mean test scores, LaTeX tables, and figures. Use smoke outputs to check execution. For exporting full-run results and preparing the hand-in, see the [submission guide](docs/SUBMISSION.md).
 
+## Reproduce the published results
+
+The five weights per dataset are in [checkpoints/](checkpoints/README.md). Evaluation and the demo find them automatically when you select `runs/phantom` or `runs/lodopab` from this checkout. Use the original test data and a comparable runtime when comparing metrics.
+
+```bash
+python -m scripts.eval --run-dir runs/phantom
+python -m scripts.eval --run-dir runs/lodopab --data-root data/lodopab
+```
+
 ## Repository layout
 
-- [Research plan](docs/PLAN.md) — Methods, evaluation protocol, and progress.
-- [Reading list](papers/README.md) — Instructor-provided papers and related methods.
-- [Checkpoint inventory](checkpoints/README.md) — Configuration names and file layout.
-- [Springer report](report/paper/main.tex) and [Beamer slides](report/slides/main.tex) — LaTeX drafts.
-- [Original motivation figures](report/scripts/make_figures.py) — Phantom and FBP illustrations used in the report.
+```text
+SE374-Development-of-medical-image-processing-software/
+├── README.md
+├── requirements.txt
+├── ArcF_MoDL.ipynb
+├── configs/
+│   ├── phantom.yaml
+│   └── lodopab.yaml
+├── src/
+│   ├── geometry.py
+│   ├── datasets.py
+│   ├── baselines.py
+│   ├── models.py
+│   └── metrics.py
+├── scripts/
+│   ├── train.py
+│   ├── eval.py
+│   ├── make_report_figs.py
+│   └── prepare_report.py
+├── checkpoints/
+│   ├── README.md
+│   ├── phantom/               # Five trained Phantom checkpoints
+│   └── lodopab/               # Five trained LoDoPaB-CT checkpoints
+├── demo/
+│   └── app.py
+├── docs/
+│   ├── PLAN.md
+│   └── SUBMISSION.md
+├── papers/
+│   └── README.md
+├── runs/                      # Configurations, scores, figures, and examples
+├── tests/
+└── report/
+    ├── paper/                 # Springer one-column LaTeX and PDF
+    ├── slides/                # Beamer LaTeX and PDF for the 15-minute talk
+    └── results/               # Tables and figures used by both documents
+```
+
+[Springer report (PDF)](report/paper/main.pdf) · [Presentation (PDF)](report/slides/main.pdf) · [Research plan](docs/PLAN.md) · [Reading list](papers/README.md)

@@ -4,7 +4,7 @@
 
 Use the `phantom` and `lodopab` profiles in the [Colab notebook](../ArcF_MoDL.ipynb). Each run trains five learned models and evaluates them on the same data as two classical baselines. Choose GPU acceleration and save the run directory to Drive. The training cell can resume at the latest completed epoch. See the [README](../README.md) for the official LoDoPaB-CT files and the CLI equivalents.
 
-After both runs, download their run folders. A portable run contains `config.json` and `checkpoints/`. Keep the evaluation files to generate figures and tables. The following commands reproduce the tables with the saved checkpoints and prepare the report assets.
+The submission includes the best weights in [checkpoints/](../checkpoints/README.md) and the corresponding configuration, metrics, and example reconstructions in `runs/<dataset>/`. Evaluation resolves the published weights automatically. A new portable run can keep its own `checkpoints/` alongside `config.json`. The following commands rerun evaluation with the published weights and regenerate the report assets.
 
 ```bash
 python -m scripts.eval --run-dir runs/phantom
@@ -20,7 +20,7 @@ The report and slides read generated files from `report/results/`. The export ac
 - Build `report/paper/main.tex` with `latexmk -pdf main.tex` from `report/paper/`. Keep the main paper within eight pages and references within two pages. Verify the author list and corresponding email before submission.
 - Build `report/slides/main.tex` from `report/slides/`. Use about 2.5 minutes for motivation, 2 for related work, 4.5 for methods and baselines, 4.5 for results and discussion, and 1.5 for the conclusion. Time a rehearsal with the demo and leave room for the 5–10 minute Q&A.
 - Start the demo with `python -m streamlit run demo/app.py`. Select a full run directory, try both unseen-arc presets, and test the noise toggle. Provide the official randomized patient CSV to select test patients by ID.
-- Publish the best checkpoints and their configurations for both datasets. From a fresh clone, evaluate the published weights and confirm the tables match within numerical precision on comparable hardware.
+- From a fresh clone, evaluate the published weights and confirm the tables match within numerical precision on comparable hardware.
 
 ## Prepare for questions
 

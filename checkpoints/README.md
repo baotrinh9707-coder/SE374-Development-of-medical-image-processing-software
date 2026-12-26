@@ -1,6 +1,6 @@
 # Checkpoints
 
-The training script saves each configuration's best validation checkpoint under `runs/<run-name>/checkpoints/`. Every file contains the model `state_dict`, its configuration, the best validation PSNR, and the selected epoch.
+Published weights are in [phantom/](phantom/) and [lodopab/](lodopab/). Each file contains the model `state_dict`, its configuration, the selected epoch, and the best validation PSNR.
 
 | File | Configuration |
 | --- | --- |
@@ -10,4 +10,6 @@ The training script saves each configuration's best validation checkpoint under 
 | `unet_film_fourier.pt` | FiLM with Fourier-wedge gating |
 | `arcf_modl_k3.pt` | Full ArcF-MoDL with three weight-shared stages |
 
-Keep the run's `config.json` next to the `checkpoints/` directory when sharing a run. For LoDoPaB-CT, `scripts.eval --data-root` can point to the extracted split files on another machine. `training_state/` contains optimizer and scheduler state for resuming interrupted runs. For the submission, publish `config.json` and the five best weights per full experiment. Smoke-run weights serve as an execution check.
+The paired run configurations and metrics are in [runs/phantom/](../runs/phantom/) and [runs/lodopab/](../runs/lodopab/). Pass one of these run directories to the evaluation script or the demo. For LoDoPaB-CT, `scripts.eval --data-root` points to the extracted split files on the current machine.
+
+New training runs save weights inside their own `checkpoints/` directory. To share a portable run folder, keep its `config.json` alongside that directory. The optional `training_state/` directory contains optimizer and scheduler state for resuming training.
