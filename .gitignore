@@ -2,6 +2,10 @@
 __pycache__/
 *.pyc
 .DS_Store
+.venv/
+.ipynb_checkpoints/
+data/
+runs/
 
 # LaTeX auxiliaries
 *.aux

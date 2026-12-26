@@ -1,0 +1,17 @@
+dataset: phantom
+seed: 374
+size: 128
+views: 60
+train_count: 1000
+validation_count: 200
+test_count: 200
+epochs: 20
+batch_size: 4
+base_channels: 24
+stages: 3
+cg_steps: 4
+lr: 0.001
+photons: 4096
+train_noise_probability: 0.5
+tv_weight: 0.002
+tv_iterations: 80
